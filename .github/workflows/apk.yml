@@ -21,4 +21,4 @@ jobs:
       - name: Publicar
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v$((GITHUB_RUN_NUMBER+10))" app/build.gradle.kts app/build/outputs/apk/debug/app-debug.apk --title "Super Clean" --notes "Nueva version"
+        run: gh release create "v$((GITHUB_RUN_NUMBER+10))" app/build/outputs/apk/debug/app-debug.apk --title "Super Clean" --notes "Nueva version"
