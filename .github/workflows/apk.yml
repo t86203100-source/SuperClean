@@ -1,5 +1,7 @@
 name: Crear APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -9,8 +11,14 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: unzip -o SuperClean.zip && gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SuperClean-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Compilar
+        env:
+          KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          unzip -o SuperClean.zip
+          echo "$KEY" | base64 -d > app/debug.p12
+          gradle assembleDebug
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$((GITHUB_RUN_NUMBER+10))" app/build.gradle.kts app/build/outputs/apk/debug/app-debug.apk --title "Super Clean" --notes "Nueva version"
